@@ -1,0 +1,30 @@
+{
+  "background": "#101014",
+  "camera": {
+    "view": "tunnel",
+    "travelPeriod": 12,
+    "travelZoom": 0.35
+  },
+  "entries": [
+    {
+      "id": "drums",
+      "layer": "drums",
+      "source": "drums",
+      "color": "#ff5533",
+      "visuals": []
+    },
+    {
+      "id": "score",
+      "layer": "score",
+      "source": "score",
+      "color": "#33aaff",
+      "visuals": []
+    },
+    {
+      "id": "melody",
+      "layer": "melody",
+      "source": "melody",
+      "color": "#ffee33"
+    }
+  ]
+}

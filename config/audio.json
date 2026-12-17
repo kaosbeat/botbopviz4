@@ -1,0 +1,12 @@
+{
+  "rate": 48000,
+  "inputs": [
+    {
+      "name": "dago",
+      "source": "spot",
+      "minHz": 20,
+      "maxHz": 20000,
+      "gain": 1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "botbop-viz",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "bridge": "node bridge/link-bridge.cjs",
+    "audio-bridge": "node bridge/audio-bridge.cjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.23.2"
+  },
+  "optionalDependencies": {
+    "abletonlink": "^0.2.0-beta.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}

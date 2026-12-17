@@ -1,0 +1,41 @@
+{
+  "name": "default",
+  "emitter": {
+    "center": [0, 0, 0],
+    "bounds": 3.0,
+    "axis": [1, 0, 0]
+  },
+  "types": [
+    { "type": "dot", "weight": 2, "size": 0.1 },
+    {
+      "type": "line",
+      "weight": 1,
+      "angles": "orthogonal",
+      "segments": 4,
+      "scale": 0.4,
+      "orientation": "strict",
+      "rotation": [0, 0, 0],
+      "seed": 7
+    }
+  ],
+  "particles": {
+    "max": 2000,
+    "speed": 1.2,
+    "rate": 80,
+    "life": 1.4,
+    "spread": 0.6,
+    "gravity": [0, -0.3, 0],
+    "color": "#ffee33",
+    "fade": true,
+    "additive": true,
+    "rateVelScale": 1.0,
+    "speedVelScale": 0.8,
+    "sizeVelScale": 0.6,
+    "lifeVelScale": 0.5,
+    "cc2HueShift": 90
+  },
+  "mapping": {
+    "noteMin": 36,
+    "noteMax": 84
+  }
+}

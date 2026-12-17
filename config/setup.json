@@ -1,0 +1,17 @@
+{
+  "groups": [
+    { "id": "drums", "channels": [1, 2, 3, 4] },
+    { "id": "score", "channels": [5, 6, 7, 8] },
+    { "id": "melody", "channels": [10, 11, 12, 13, 14] }
+  ],
+  "devices": [],
+  "link": {
+    "enabled": true,
+    "url": "ws://localhost:8421"
+  },
+  "audio": {
+    "url": "ws://localhost:8422",
+    "rate": 48000,
+    "inputs": []
+  }
+}

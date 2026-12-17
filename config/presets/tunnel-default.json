@@ -1,0 +1,18 @@
+{
+  "name": "default",
+  "tunnel": {
+    "beatsPerBar": 4,
+    "speed": 2.0,
+    "radius": 2.5,
+    "zNear": 2.0,
+    "fogNear": 4,
+    "fogFar": 40,
+    "pitchMin": 24,
+    "pitchMax": 96,
+    "pitchSpread": 1.2,
+    "nodeSize": 0.18,
+    "noteThickness": 0.12,
+    "ringColor": "#2a3a4a",
+    "reactivity": 1.0
+  }
+}

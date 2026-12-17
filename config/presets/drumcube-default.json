@@ -1,0 +1,60 @@
+{
+  "name": "default",
+  "cube": {
+    "size": 1.2,
+    "color": "#ff5533",
+    "position": [0, 0, 0],
+    "scale": 4,
+    "spin": 0.1,
+    "wireframe": false
+  },
+  "params": {
+    "size": {
+      "trigger": { "channel": 1, "note": null },
+      "attack": 0.02,
+      "release": 0.3,
+      "hitScale": 0.6,
+      "useVelocity": true,
+      "cc": null,
+      "ccRange": null
+    },
+    "rotation": {
+      "trigger": { "channel": 2, "note": null },
+      "attack": 0.04,
+      "release": 0.5,
+      "amount": 1.57,
+      "mode": "spring",
+      "axis": [0, 1, 0],
+      "randomAxis": false,
+      "springDecay": 4,
+      "springFreq": 2.5,
+      "useVelocity": true,
+      "cc": null,
+      "ccRange": null
+    },
+    "noise": {
+      "trigger": { "channel": 3, "note": null },
+      "attack": 0.01,
+      "release": 0.3,
+      "vertex": 3,
+      "scale": 0.35,
+      "returnToOrigin": true,
+      "useVelocity": true,
+      "cc": null,
+      "ccRange": null
+    },
+    "shake": {
+      "trigger": { "channel": 4, "note": null },
+      "attack": 0.01,
+      "release": 0.5,
+      "amount": 0.12,
+      "freq": 30,
+      "ghosts": 3,
+      "ghostOpacity": 0.25,
+      "colorShift": 120,
+      "useVelocity": true,
+      "cc": null,
+      "ccRange": null
+    }
+  }
+}

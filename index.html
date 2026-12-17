@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>botbop viz</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; background: #101014; color: #e8e8e8; font-family: monospace; overflow: hidden; }
+      #viz { position: fixed; inset: 0; }
+
+      #tabs {
+        position: fixed; top: 0; left: 0; z-index: 30;
+        display: flex; gap: 4px; padding: 6px;
+        background: rgba(16, 16, 20, 0.92); border-bottom: 1px solid #2a2a33; border-right: 1px solid #2a2a33;
+      }
+      #tabs button {
+        background: #1c1c24; color: #8a8a99; border: 1px solid #3a3a46;
+        font-family: monospace; font-size: 12px; padding: 5px 12px; cursor: pointer;
+      }
+      #tabs button.active { color: #e8e8e8; background: #2a2a36; border-color: #4a4a5a; }
+
+      #overlay {
+        position: fixed; top: 0; right: 0; height: 100%;
+        width: 300px; padding: 44px 12px 12px; overflow-y: auto;
+        background: rgba(16, 16, 20, 0.82); border-left: 1px solid #2a2a33;
+        display: flex; flex-direction: column; gap: 14px; font-size: 12px; z-index: 10;
+      }
+      #overlay h1 { font-size: 14px; letter-spacing: 1px; }
+      #overlay h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8a8a99; margin-bottom: 6px; }
+      #overlay section { border: 1px solid #2a2a33; padding: 8px; }
+      button, select {
+        background: #1c1c24; color: #e8e8e8; border: 1px solid #3a3a46;
+        font-family: monospace; font-size: 12px; padding: 4px 8px; cursor: pointer;
+      }
+      button:disabled { opacity: 0.4; cursor: default; }
+      button:hover:not(:disabled) { background: #2a2a36; }
+      .midi-input { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 0; }
+      .midi-input span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .midi-binding { color: #6a6a79; }
+      .midi-empty { color: #6a6a79; }
+      #midi-status, #score-status, #link-status { color: #8a8a99; margin-top: 4px; }
+      #link-beat { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+      #link-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #33aaff; opacity: 0.2; }
+      #link-info { color: #6a6a79; }
+      #debug { white-space: pre-wrap; color: #6a6a79; font-size: 11px; min-height: 60px; }
+      .group-row { padding: 2px 0; color: #8a8a99; }
+      .group-row b { color: #e8e8e8; font-weight: normal; }
+      .group-row.warn, .midi-input.warn { color: #ff5533; }
+      .score-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+
+      .panel {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 20;
+        width: min(780px, 66vw); padding: 44px 16px 16px; overflow-y: auto;
+        background: rgba(14, 14, 18, 0.97); border-right: 1px solid #2a2a33;
+        font-size: 12px;
+      }
+      .panel-section { border: 1px solid #2a2a33; padding: 10px; margin-bottom: 14px; }
+      .panel-section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8a8a99; margin-bottom: 6px; }
+      .panel-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 5px 0; }
+      .panel-label { color: #8a8a99; min-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .panel-hint { color: #6a6a79; font-size: 11px; margin: 4px 0 8px; }
+      .panel-status { color: #8a8a99; min-height: 16px; margin-top: 8px; }
+      .panel input[type="text"], .panel input[type="number"], .panel select, .panel input[type="color"] {
+        background: #1c1c24; color: #e8e8e8; border: 1px solid #3a3a46;
+        font-family: monospace; font-size: 12px; padding: 4px;
+      }
+      .panel input[type="text"] { width: 130px; }
+      .panel input[type="number"] { width: 70px; }
+      .panel input[type="color"] { width: 30px; height: 24px; padding: 0; }
+      .panel button { margin: 2px 4px 2px 0; }
+
+      .viz-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 1px solid #2a2a33; padding: 6px; margin: 5px 0; }
+      .viz-subeditor { margin: 4px 0 8px 12px; }
+      .viz-type { color: #6a6a79; }
+      .viz-ch-label { color: #8a8a99; }
+      .viz-params { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+      .viz-param { display: inline-flex; gap: 2px; align-items: center; }
+      .viz-param input[type="text"] { width: 80px; }
+      .viz-param input[type="color"] { width: 26px; height: 22px; padding: 0; }
+      .preset-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+      .preset-section { border: 1px solid #2a2a33; padding: 8px; margin: 8px 0; }
+      .preset-section h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8a8a99; margin-bottom: 6px; }
+      .pf { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; font-size: 11px; color: #8a8a99; }
+      .pf input[type="number"] { width: 64px; }
+      .pf input[type="text"] { width: 80px; }
+      .pf input[type="color"] { width: 26px; height: 22px; padding: 0; }
+      .vu {
+        width: 90px; height: 10px; background: #1c1c24;
+        border: 1px solid #3a3a46; overflow: hidden; flex-shrink: 0;
+      }
+      .vu-fill { height: 100%; width: 0%; background: #33cc66; transition: width 50ms linear; }
+      .vu-val { color: #6a6a79; font-size: 10px; min-width: 30px; }
+      .ch-toggles { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+      .ch-toggle { min-width: 20px; padding: 2px 3px; font-size: 10px; margin: 0; }
+      .ch-toggle.on { background: #2c4a2c; border-color: #4a7a4a; color: #cfe8cf; }
+      .pf input[type="range"] { width: 90px; }
+      .slider-val { min-width: 36px; text-align: right; color: #b8b8c8; font-size: 10px; }
+      .learn-wrap { display: inline-flex; gap: 2px; }
+      .learn { font-size: 10px; padding: 2px 6px; }
+      .learn.learning { background: #4a2c2c; border-color: #7a4a4a; color: #ffd7d7; animation: learn-pulse 0.8s infinite; }
+      @keyframes learn-pulse { 50% { opacity: 0.55; } }
+      #cam-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+      #cam-buttons button { flex: 1; min-width: 50px; }
+      #cam-buttons button.active { color: #e8e8e8; background: #2a2a36; border-color: #4a4a5a; }
+      #cam-hint { font-size: 10px; color: #6a6a79; margin-top: 5px; min-height: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="viz"></div>
+    <nav id="tabs">
+      <button data-tab="viz" class="active">viz</button>
+      <button data-tab="setup">setup</button>
+      <button data-tab="visualizers">visualizers</button>
+    </nav>
+    <div id="overlay">
+      <h1>botbop viz</h1>
+      <section id="midi-section">
+        <h2>midi inputs</h2>
+        <div id="midi-panel"></div>
+        <div id="midi-status">initialising…</div>
+        <button id="midi-retry" hidden>retry</button>
+      </section>
+      <section id="score-section">
+        <h2>score</h2>
+        <div class="score-buttons">
+          <button id="record">record</button>
+          <button id="play" disabled>play</button>
+          <button id="stop" disabled>stop</button>
+          <button id="export">export</button>
+          <button id="import-btn" type="button">import</button>
+          <input type="file" id="import" accept=".json,application/json" hidden />
+        </div>
+        <div id="score-status"></div>
+      </section>
+      <section id="link-section">
+        <h2>ableton link</h2>
+        <div id="link-status">disabled</div>
+        <div id="link-beat"><span id="link-dot"></span><span id="link-info"></span></div>
+      </section>
+      <section>
+        <h2>camera</h2>
+        <div id="cam-buttons">
+          <button data-view="tunnel">tunnel</button>
+          <button data-view="score">score</button>
+          <button data-view="travel">travel</button>
+          <button data-view="orbit">orbit</button>
+          <button data-view="fly">fly</button>
+        </div>
+        <div id="cam-hint"></div>
+      </section>
+      <section>
+        <h2>scene</h2>
+        <div id="scene"></div>
+      </section>
+      <section>
+        <h2>events</h2>
+        <pre id="debug"></pre>
+      </section>
+    </div>
+    <div id="setup-panel" class="panel" hidden></div>
+    <div id="visualizers-panel" class="panel" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
